@@ -24,7 +24,7 @@ class PurchaseOrderController extends Controller
             ->when(request('status'), fn($q, $status) => $q->where('status', $status))
             ->when(request('supplier_id'), fn($q, $id) => $q->where('supplier_id', $id))
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(request('per_page', 20));
 
         return response()->json($orders);
     }

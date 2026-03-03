@@ -13,7 +13,7 @@ class CategoryController extends Controller
         $categories = Category::with('parent', 'children')
             ->when(request('type'), fn($q, $type) => $q->where('type', $type))
             ->when(request('active'), fn($q) => $q->active())
-            ->get();
+            ->paginate(request('per_page', 20));
 
         return response()->json($categories);
     }

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Http\Controllers\Api\{
     CategoryController,
     CustomerController,
@@ -14,6 +15,15 @@ use App\Http\Controllers\Api\{
     StockMovementController,
     SupplierController
 };
+
+// Rate limiting configuration
+RateLimiter::for('api', function ($request) {
+    return $request->user()
+        ? RateLimiter::perMinute(100)->by($request->user()->id)
+        : RateLimiter::perMinute(20)->by($request->ip());
+});
+
+Route::middleware(['throttle:api'])->group(function () {
 
 // Categories
 Route::apiResource('categories', CategoryController::class);
@@ -71,3 +81,5 @@ Route::get('/reports/low-stock', [ReportController::class, 'lowStock']);
 Route::get('/reports/production', [ReportController::class, 'production']);
 Route::get('/reports/sales', [ReportController::class, 'sales']);
 Route::get('/reports/purchases', [ReportController::class, 'purchases']);
+
+}); // End of Route::middleware group

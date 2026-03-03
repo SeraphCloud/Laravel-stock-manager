@@ -18,7 +18,7 @@ class RawMaterialController extends Controller
             ->when(request('search'), function ($q, $search) {
                 $q->where('name', 'like', "%{$search}%");
             })
-            ->get();
+            ->paginate(request('per_page', 20));
 
         return response()->json($rawMaterials);
     }

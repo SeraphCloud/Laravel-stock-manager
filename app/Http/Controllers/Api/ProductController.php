@@ -18,7 +18,7 @@ class ProductController extends Controller
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('sku', 'like', "%{$search}%");
             })
-            ->get();
+            ->paginate(request('per_page', 20));
 
         return response()->json($products);
     }

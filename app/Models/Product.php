@@ -72,11 +72,8 @@ class Product extends Model
     // Scopes
     public function scopeLowStock($query)
     {
-        return $query->whereColumn('stock_quantity', '<=', 'min_stock_level')
-            ->orWhere(function ($q) {
-                $q->whereNotNull('min_stock_level')
-                  ->whereColumn('stock_quantity', '<=', 'min_stock_level');
-            });
+        return $query->whereNotNull('min_stock_level')
+            ->whereColumn('stock_quantity', '<=', 'min_stock_level');
     }
 
     public function scopeActive($query)

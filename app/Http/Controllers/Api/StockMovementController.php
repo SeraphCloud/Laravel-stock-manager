@@ -23,7 +23,7 @@ class StockMovementController extends Controller
             ->when(request('item_type'), fn($q, $type) => $q->where('item_type', $type))
             ->when(request('item_id'), fn($q, $id) => $q->where('item_id', $id))
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(request('per_page', 20));
 
         return response()->json($movements);
     }

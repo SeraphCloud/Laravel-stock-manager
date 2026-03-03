@@ -56,6 +56,11 @@ class StockService
      */
     private function createMovement($item, string $type, float $quantity, string $reason, $reference = null): StockMovement
     {
+        $userId = Auth::id();
+        if (!$userId) {
+            throw new \Exception('User must be authenticated to create stock movements');
+        }
+
         $data = [
             'type' => $type,
             'item_type' => get_class($item),
@@ -63,7 +68,7 @@ class StockService
             'quantity' => $quantity,
             'balance_after' => $item->fresh()->stock_quantity,
             'reason' => $reason,
-            'user_id' => Auth::id() ?? 1,
+            'user_id' => $userId,
         ];
 
         if ($reference) {

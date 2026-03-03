@@ -15,7 +15,7 @@ class SupplierController extends Controller
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('document', 'like', "%{$search}%");
             })
-            ->get();
+            ->paginate(request('per_page', 20));
 
         return response()->json($suppliers);
     }
