@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Cache\RateLimiting\Limit;
 use App\Http\Controllers\Api\{
     CategoryController,
     CustomerController,
@@ -17,10 +19,10 @@ use App\Http\Controllers\Api\{
 };
 
 // Rate limiting configuration
-RateLimiter::for('api', function ($request) {
+RateLimiter::for('api', function (Request $request) {
     return $request->user()
-        ? RateLimiter::perMinute(100)->by($request->user()->id)
-        : RateLimiter::perMinute(20)->by($request->ip());
+        ? Limit::perMinute(100)->by($request->user()->id)
+        : Limit::perMinute(20)->by($request->ip());
 });
 
 Route::middleware(['throttle:api'])->group(function () {

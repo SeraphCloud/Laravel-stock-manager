@@ -54,9 +54,14 @@ class StockMovement extends Model
         return $query->where('type', 'out');
     }
 
+    public function scopeAdjustment($query)
+    {
+        return $query->where('type', 'adjustment');
+    }
+
     public function scopeForItem($query, $item)
     {
         return $query->where('item_type', get_class($item))
-                     ->where('item_id', $item->id);
+            ->where('item_id', $item->id);
     }
 }

@@ -15,9 +15,6 @@ class ProductionService
         $this->stockService = $stockService;
     }
 
-    /**
-     * Valida se há materiais suficientes para a produção
-     */
     public function validateMaterials(ProductionOrder $order): array
     {
         $missing = [];
@@ -41,9 +38,6 @@ class ProductionService
         return $missing;
     }
 
-    /**
-     * Inicia a produção
-     */
     public function startProduction(ProductionOrder $order): bool
     {
         $missing = $this->validateMaterials($order);
@@ -55,7 +49,6 @@ class ProductionService
         return DB::transaction(function () use ($order) {
             $product = $order->product;
 
-            // Cria os registros de materiais consumidos
             foreach ($product->rawMaterials as $rawMaterial) {
                 $requiredQty = $rawMaterial->pivot->quantity_required * $order->quantity_planned;
                 $wastePercentage = $rawMaterial->pivot->waste_percentage / 100;
@@ -67,7 +60,6 @@ class ProductionService
                     'quantity_required' => $totalRequired,
                 ]);
 
-                // Consome do estoque
                 $this->stockService->removeStock(
                     $rawMaterial,
                     $totalRequired,
@@ -85,15 +77,11 @@ class ProductionService
         });
     }
 
-    /**
-     * Completa a produção
-     */
     public function completeProduction(ProductionOrder $order, float $quantityProduced, array $wasteData = []): bool
     {
         return DB::transaction(function () use ($order, $quantityProduced, $wasteData) {
             $product = $order->product;
 
-            // Atualiza materiais com quantidades reais usadas
             foreach ($order->materials as $material) {
                 $wasted = $wasteData[$material->raw_material_id] ?? 0;
                 $used = $material->quantity_required - $wasted;
@@ -104,11 +92,9 @@ class ProductionService
                 ]);
             }
 
-            // Calcula custo de produção
             $productionCost = $product->calculateProductionCost($quantityProduced);
             $unitCost = $quantityProduced > 0 ? $productionCost / $quantityProduced : 0;
 
-            // Adiciona produtos ao estoque
             if ($quantityProduced > 0) {
                 $this->stockService->addStock(
                     $product,
@@ -117,9 +103,8 @@ class ProductionService
                     $order
                 );
 
-                // Atualiza custo médio
                 $newAvgCost = $this->stockService->calculateAverageCost($product, $quantityProduced, $unitCost);
-                $product->update(['unit_cost' => $newAvgCost]);
+                $product->update(['unit_price' => $newAvgCost]);
             }
 
             $order->update([
@@ -132,9 +117,6 @@ class ProductionService
         });
     }
 
-    /**
-     * Cancela a ordem de produção
-     */
     public function cancelProduction(ProductionOrder $order): bool
     {
         if ($order->status === 'completed') {
@@ -142,7 +124,6 @@ class ProductionService
         }
 
         return DB::transaction(function () use ($order) {
-            // Se já estava em andamento, devolve os materiais ao estoque
             if ($order->status === 'in_progress') {
                 foreach ($order->materials as $material) {
                     $this->stockService->addStock(

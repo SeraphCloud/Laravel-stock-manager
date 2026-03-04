@@ -18,23 +18,22 @@ class RawMaterial extends Model
         'description',
         'unit',
         'stock_quantity',
-        'unit_cost',
-        'min_stock_level',
+        'unit_price',
+        'minimum_stock',
         'category_id',
         'supplier_id',
-        'is_active',
+        'active',
     ];
 
     protected $casts = [
         'stock_quantity' => 'float',
-        'unit_cost' => 'float',
-        'min_stock_level' => 'float',
-        'is_active' => 'boolean',
+        'unit_price' => 'float',
+        'minimum_stock' => 'float',
+        'active' => 'boolean',
     ];
 
     protected $appends = ['is_low_stock', 'total_cost'];
 
-    // Relacionamentos
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -72,32 +71,30 @@ class RawMaterial extends Model
         return $this->morphMany(InventoryCountItem::class, 'item');
     }
 
-    // Scopes
     public function scopeLowStock($query)
     {
-        return $query->whereColumn('stock_quantity', '<=', 'min_stock_level')
+        return $query->whereColumn('stock_quantity', '<=', 'minimum_stock')
             ->orWhere(function ($q) {
-                $q->whereNotNull('min_stock_level')
-                  ->whereColumn('stock_quantity', '<=', 'min_stock_level');
+                $q->whereNotNull('minimum_stock')
+                    ->whereColumn('stock_quantity', '<=', 'minimum_stock');
             });
     }
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('active', true);
     }
 
-    // Acessores
     public function getIsLowStockAttribute(): bool
     {
-        if (!$this->min_stock_level) {
+        if (!$this->minimum_stock) {
             return false;
         }
-        return $this->stock_quantity <= $this->min_stock_level;
+        return $this->stock_quantity <= $this->minimum_stock;
     }
 
     public function getTotalCostAttribute(): float
     {
-        return $this->stock_quantity * $this->unit_cost;
+        return $this->stock_quantity * $this->unit_price;
     }
 }

@@ -12,9 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 class ReportService
 {
-    /**
-     * Relatório de valoração de estoque
-     */
     public function getInventoryValuation(): array
     {
         $products = Product::with('category')
@@ -22,10 +19,10 @@ class ReportService
                 'id',
                 'name',
                 'sku',
-                'stock_quantity',
-                'unit_cost',
+                'current_quantity',
+                'unit_price',
                 'category_id',
-                DB::raw('stock_quantity * unit_cost as total_value')
+                DB::raw('current_quantity * unit_price as total_value')
             )
             ->get();
 
@@ -34,10 +31,10 @@ class ReportService
                 'id',
                 'name',
                 'stock_quantity',
-                'unit_cost',
+                'unit_price',
                 'category_id',
                 'supplier_id',
-                DB::raw('stock_quantity * unit_cost as total_value')
+                DB::raw('stock_quantity * unit_price as total_value')
             )
             ->get();
 
@@ -54,9 +51,6 @@ class ReportService
         ];
     }
 
-    /**
-     * Relatório de movimentações de estoque
-     */
     public function getStockMovementsReport($startDate = null, $endDate = null): array
     {
         $query = StockMovement::with(['item', 'user']);
@@ -83,22 +77,19 @@ class ReportService
         ];
     }
 
-    /**
-     * Relatório de estoque baixo
-     */
     public function getLowStockReport(): array
     {
-        $products = Product::whereColumn('stock_quantity', '<=', 'min_stock_level')
+        $products = Product::whereColumn('current_quantity', '<=', 'minimum_stock')
             ->orWhere(function ($q) {
-                $q->whereNotNull('min_stock_level')
-                  ->whereColumn('stock_quantity', '<=', 'min_stock_level');
+                $q->whereNotNull('minimum_stock')
+                    ->whereColumn('current_quantity', '<=', 'minimum_stock');
             })
             ->get();
 
-        $rawMaterials = RawMaterial::whereColumn('stock_quantity', '<=', 'min_stock_level')
+        $rawMaterials = RawMaterial::whereColumn('stock_quantity', '<=', 'minimum_stock')
             ->orWhere(function ($q) {
-                $q->whereNotNull('min_stock_level')
-                  ->whereColumn('stock_quantity', '<=', 'min_stock_level');
+                $q->whereNotNull('minimum_stock')
+                    ->whereColumn('stock_quantity', '<=', 'minimum_stock');
             })
             ->get();
 
@@ -109,9 +100,6 @@ class ReportService
         ];
     }
 
-    /**
-     * Relatório de produção
-     */
     public function getProductionReport($startDate = null, $endDate = null): array
     {
         $query = ProductionOrder::with(['product', 'user', 'materials.rawMaterial']);
@@ -141,9 +129,6 @@ class ReportService
         ];
     }
 
-    /**
-     * Relatório de vendas
-     */
     public function getSalesReport($startDate = null, $endDate = null): array
     {
         $query = SaleOrder::with(['customer', 'items.product']);
@@ -171,9 +156,6 @@ class ReportService
         ];
     }
 
-    /**
-     * Relatório de compras
-     */
     public function getPurchaseReport($startDate = null, $endDate = null): array
     {
         $query = PurchaseOrder::with(['supplier', 'items.rawMaterial']);
@@ -201,9 +183,6 @@ class ReportService
         ];
     }
 
-    /**
-     * Dashboard stats
-     */
     public function getDashboardStats(): array
     {
         return [
@@ -215,8 +194,8 @@ class ReportService
 
     private function getInventorySummary(): array
     {
-        $productsValue = Product::sum(DB::raw('stock_quantity * unit_cost'));
-        $rawMaterialsValue = RawMaterial::sum(DB::raw('stock_quantity * unit_cost'));
+        $productsValue = Product::sum(DB::raw('current_quantity * unit_price'));
+        $rawMaterialsValue = RawMaterial::sum(DB::raw('stock_quantity * unit_price'));
 
         return [
             'products_count' => Product::count(),
@@ -236,8 +215,8 @@ class ReportService
 
     private function getAlertsSummary(): array
     {
-        $lowStockProducts = Product::whereColumn('stock_quantity', '<=', 'min_stock_level')->count();
-        $lowStockRawMaterials = RawMaterial::whereColumn('stock_quantity', '<=', 'min_stock_level')->count();
+        $lowStockProducts = Product::whereColumn('current_quantity', '<=', 'minimum_stock')->count();
+        $lowStockRawMaterials = RawMaterial::whereColumn('stock_quantity', '<=', 'minimum_stock')->count();
 
         return [
             'low_stock_products' => $lowStockProducts,

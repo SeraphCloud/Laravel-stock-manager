@@ -18,19 +18,19 @@ class Product extends Model
         'description',
         'sku',
         'unit',
-        'stock_quantity',
+        'current_quantity',
         'unit_cost',
-        'sale_price',
-        'min_stock_level',
+        'selling_price',
+        'minimum_stock',
         'category_id',
         'is_active',
     ];
 
     protected $casts = [
-        'stock_quantity' => 'float',
+        'current_quantity' => 'float',
         'unit_cost' => 'float',
-        'sale_price' => 'float',
-        'min_stock_level' => 'float',
+        'selling_price' => 'float',
+        'minimum_stock' => 'float',
         'is_active' => 'boolean',
     ];
 
@@ -72,8 +72,8 @@ class Product extends Model
     // Scopes
     public function scopeLowStock($query)
     {
-        return $query->whereNotNull('min_stock_level')
-            ->whereColumn('stock_quantity', '<=', 'min_stock_level');
+        return $query->whereNotNull('minimum_stock')
+            ->whereColumn('current_quantity', '<=', 'minimum_stock');
     }
 
     public function scopeActive($query)
@@ -84,15 +84,15 @@ class Product extends Model
     // Acessores
     public function getIsLowStockAttribute(): bool
     {
-        if (!$this->min_stock_level) {
+        if (!$this->minimum_stock) {
             return false;
         }
-        return $this->stock_quantity <= $this->min_stock_level;
+        return $this->current_quantity <= $this->minimum_stock;
     }
 
     public function getTotalCostAttribute(): float
     {
-        return $this->stock_quantity * $this->unit_cost;
+        return $this->current_quantity * $this->unit_cost;
     }
 
     // Métodos

@@ -12,6 +12,7 @@ class Customer extends Model
 
     protected $fillable = [
         'name',
+        'code',
         'contact_name',
         'email',
         'phone',

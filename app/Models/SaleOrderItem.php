@@ -26,17 +26,6 @@ class SaleOrderItem extends Model
         'total_price' => 'float',
     ];
 
-    protected static function booted()
-    {
-        static::creating(function ($item) {
-            $item->total_price = $item->quantity * $item->unit_price;
-        });
-
-        static::updating(function ($item) {
-            $item->total_price = $item->quantity * $item->unit_price;
-        });
-    }
-
     public function saleOrder(): BelongsTo
     {
         return $this->belongsTo(SaleOrder::class);
@@ -45,10 +34,5 @@ class SaleOrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
-    }
-
-    public function getIsFullyShippedAttribute(): bool
-    {
-        return $this->quantity_shipped >= $this->quantity;
     }
 }

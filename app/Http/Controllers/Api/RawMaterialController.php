@@ -29,7 +29,7 @@ class RawMaterialController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'unit' => 'required|string|max:10',
-            'stock_quantity' => 'required|numeric|min:0',
+            'current_quantity' => 'required|numeric|min:0',
             'unit_cost' => 'required|numeric|min:0',
             'min_stock_level' => 'nullable|numeric|min:0',
             'category_id' => 'nullable|exists:categories,id',
